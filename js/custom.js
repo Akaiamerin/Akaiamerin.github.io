@@ -60,10 +60,10 @@
     //页脚运行时间
     const runtimeText = document.getElementById('runtime-text');
     if (runtimeText) {
-        const publishTimestamp = new Date('2022-08-10 00:00:00').getTime() / 1000;
-        setInterval(() => {
-            const currentTimestamp = new Date().getTime() / 1000;
-            let diff = currentTimestamp - publishTimestamp;
+        const publishTimestamp = new Date('2022-08-10 00:00:00').getTime();
+        let timerId = null;
+        function assignRuntime() {
+            let diff = (Date.now() - publishTimestamp) / 1000;
             const dayText = Math.floor(diff / (24 * 60 * 60));
             diff %= 24 * 60 * 60;
             const hourText = Math.floor(diff / (60 * 60));
@@ -81,7 +81,15 @@
             <div>分</div>
             <div style="color: ${generateRandomColorHexadecimal()}">${secondText}</div>
             <div>秒</div>`;
-        }, 1000);
+        }
+        function scheduleNextTick() {
+            timerId = setTimeout(() => {
+                assignRuntime();
+                scheduleNextTick();
+            }, 1000 - (Date.now() % 1000));
+        }
+        assignRuntime()
+        scheduleNextTick();
     }
     //图标
     const arrowUpIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M0 0h24v24H0z" fill="none" /><path d="M4 16 12 8 20 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></svg>';
